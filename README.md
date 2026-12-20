@@ -55,7 +55,7 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
   - *Balanced* – the default, with a moderate pool of similar artists and standard novelty weighting
   - *Adventurous* – a wider pool of similar artists and stronger novelty weighting, so more of what comes up is stuff you've rarely or never heard
 - **Orbit** – a map of similar artists around one artist in the middle, with nearer meaning more similar. Enter re-centres on the selected artist so you can walk outward hop by hop; `o` opens their page and `R` starts a radio. Needs Last.fm
-- All radio modes work without Last.fm using play count data alone, with a prompt to configure it for richer results
+- All radio modes work without Last.fm. Track radio then uses TIDAL's own track radio; the other modes use play count data alone, with a prompt to configure Last.fm for richer results
 
 ### Library and browsing
 - Browse playlists, mixes, and TIDAL's For You recommendations

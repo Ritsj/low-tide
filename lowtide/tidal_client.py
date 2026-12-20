@@ -327,6 +327,9 @@ class TidalClient:
         fn = playlist.tracks if hasattr(playlist, "tracks") else playlist.items
         return self._api_call(fn)
 
+    def get_track_radio(self, track, limit: int = 100) -> list:
+        return self._api_call(track.get_track_radio, limit=limit)
+
     def get_artist_albums(self, artist) -> list:
         return self._api_call(artist.get_albums)
 
