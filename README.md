@@ -47,7 +47,7 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
 - Stream quality from 96 kbps AAC up to Hi-Res Lossless (TIDAL MAX)
 
 ### Discovery and radio
-- **Track radio** – press `R` on any track to build a 25-track radio seeded from that track using Last.fm similarity data, artist tag matching, and your play history
+- **Track radio** – press `R` on any track to build a 25-track radio seeded from that track using Last.fm similarity data, artist tag matching, and your play history (Last.fm API keys need a Pro subscription; without one, TIDAL's own track radio is used)
 - **Genre Radio** – browse TIDAL's curated genre catalogue or type any Last.fm tag (e.g. `shoegaze`, `drum and bass`) to build a genre playlist
 - **Ride the Tide** – personalised recommendations from the sidebar, built from your overall listening history across TIDAL, Last.fm and Spotify, with no seed track needed
 - **Adventure Dial** – press `D` in any radio or genre screen to set how far recommendations stray from what you already know:
@@ -247,7 +247,7 @@ Create `~/.config/low-tide/config.json` to override defaults:
 
 ![EQ themes](assets/eq_themes.png)
 
-To enable Last.fm scrobbling, add a `lastfm` block. Get an API key at [last.fm/api](https://www.last.fm/api/account/create). `password_hash` is the MD5 hash of your password. Generate it with `python3 -c "import hashlib; print(hashlib.md5('yourpassword'.encode()).hexdigest())"`.
+To enable Last.fm scrobbling, add a `lastfm` block. Get an API key at [last.fm/api](https://www.last.fm/api/account/create); creating and using API keys needs an active Last.fm Pro (paid) subscription. `password_hash` is the MD5 hash of your password. Generate it with `python3 -c "import hashlib; print(hashlib.md5('yourpassword'.encode()).hexdigest())"`.
 
 ```json
 {
