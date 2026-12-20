@@ -72,3 +72,16 @@ def test_seek_is_relative_to_tracked_position():
 
     asyncio.run(run())
     assert calls == [("seek", 0.0), ("seek", 35.0)]
+
+
+def test_title_includes_version():
+    from lowtide.mpris import MPRISService
+    from conftest import make_track
+
+    svc = MPRISService.__new__(MPRISService)
+    svc._player_iface = _iface([])
+    svc._bus = None
+    track = make_track(1, name="GOODBOUNCE")
+    track.full_name = "GOODBOUNCE (Akeos Remix)"
+    svc.update_track(track)
+    assert svc._player_iface._metadata["xesam:title"].value == "GOODBOUNCE (Akeos Remix)"

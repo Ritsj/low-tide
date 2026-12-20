@@ -5,6 +5,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Callable
 
+from lowtide.titles import track_title
+
 log = logging.getLogger(__name__)
 
 
@@ -55,7 +57,7 @@ class Scrobbler:
     def _update_now_playing(self, track) -> None:
         try:
             artist = getattr(getattr(track, "artist", None), "name", "")
-            title = getattr(track, "name", "")
+            title = track_title(track)
             album = getattr(getattr(track, "album", None), "name", "")
             self._network.update_now_playing(artist=artist, title=title, album=album)
         except Exception as e:
@@ -76,7 +78,7 @@ class Scrobbler:
     def _scrobble(self, track, timestamp: int) -> None:
         try:
             artist = getattr(getattr(track, "artist", None), "name", "")
-            title = getattr(track, "name", "")
+            title = track_title(track)
             album = getattr(getattr(track, "album", None), "name", "")
             self._network.scrobble(
                 artist=artist,
