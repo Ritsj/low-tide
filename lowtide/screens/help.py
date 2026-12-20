@@ -24,8 +24,13 @@ KEYS: list[tuple[str, list[tuple[str, str]]]] = [
         ("A", "Add all tracks in this view to queue"),
         ("R", "Start radio from focused track"),
         ("S", "Cycle favourite album sort order"),
-        ("D", "Cycle Adventure Dial (radio / genre)"),
+        ("D", "Cycle Adventure Dial (radio / genre / Orbit)"),
         ("G", "Toggle heatmap scale (Listening Journey)"),
+    ]),
+    ("Orbit", [
+        ("O", "Open Orbit for the current artist (artist page)"),
+        ("enter / backspace", "Re-centre on selected artist / step back"),
+        ("o / c", "Open selected artist's page / re-centre on what's playing"),
     ]),
     ("Panels", [
         ("q", "Toggle queue panel"),

@@ -1,6 +1,6 @@
 # low-tide
 
-A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse your library, search, and play music without leaving the terminal – album art included.
+A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse your library, search, and play music without leaving the terminal, album art included.
 
 ![Python](https://img.shields.io/badge/python-3.11+-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -9,7 +9,7 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
 
 ![low-tide Ride the Tide](assets/screenshot_2.png)
 
-> **Disclaimer:** low-tide is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by TIDAL Music AS. It uses the unofficial [tidalapi](https://github.com/tamland/python-tidal) library to access TIDAL's API. Use at your own risk – this may break if TIDAL changes their API, and use of unofficial API access may violate TIDAL's terms of service.
+> **Disclaimer:** low-tide is an independent, unofficial project. It is not affiliated with, endorsed by, or supported by TIDAL Music AS. It uses the unofficial [tidalapi](https://github.com/tamland/python-tidal) library to access TIDAL's API. Use at your own risk. It may break if TIDAL changes their API, and using unofficial API access may violate TIDAL's terms of service.
 
 ---
 
@@ -17,7 +17,11 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
 
 **Keyboard navigation and focus frame** – the list, track table or tab bar with keyboard focus now gets an accent-coloured frame, so it's always clear where the arrow keys act (turn it off with `"focus_frame": false`). Arrow keys move between a tab bar and its list: `↓` from the tabs enters the list, `↑` on the list's top row goes back. `Esc` now returns to the list you came from with the cursor on the same item, instead of jumping to the sidebar.
 
-**Bug fixes** – local files play again (they had stopped loading after the hi-res change) and are restored with the saved queue on restart. MPRIS `Play`/`Pause` no longer toggle, so an explicit pause can't resume playback, and volume, shuffle and repeat set from desktop widgets or `playerctl` now take effect; `Next` honours the favourites/discovery shuffle. Loving a track that was already a favourite now shows ♥, so `l` can remove it. Last.fm calls no longer freeze the UI, legacy Spotify exports import correctly, the saved queue resumes on the right track when some tracks are unavailable, and crossfade no longer leaves the volume low after seeking back. Several instances can run side by side, and `session.json` is now readable only by you.
+**Added playlists and crash cleanup** – Library → My Playlists now shows playlists you've added from TIDAL or other users, not just the ones you created. Added playlists get a small label after the track count: "by TIDAL", "by" plus the artist's name, or just "added". If low-tide crashes, the temporary files it writes for hi-res streams are now cleaned up the next time it starts. There's also a test suite now, and it runs on every change. Thanks to @Ritsj for all four PRs.
+
+**Orbit** – a new way to explore similar artists. Pick Orbit from the sidebar (or press `O` on any artist page) and you get one artist in the middle with their closest Last.fm matches around them. The more similar an artist is, the nearer they sit, and anyone you've already played is highlighted. Arrow keys move around the ring, Enter puts the selected artist in the middle, and Backspace steps back along your trail, so you can wander out from something familiar one hop at a time. `o` opens an artist's page and `R` starts a radio from them. The Adventure Dial works here too, and Orbit needs Last.fm to be configured.
+
+**Local playback, MPRIS controls and other fixes** – local files play again, after the hi-res change broke them, and they now survive a restart in the saved queue. MPRIS controls behave properly: `Pause` no longer resumes playback when already paused, `Next` respects favourites and discovery shuffle, and volume, shuffle and repeat set from your desktop or `playerctl` now actually apply. Tracks you've already favourited show ♥, and `l` can unlove them. Last.fm requests run in the background so a slow connection no longer freezes the UI. Your saved TIDAL login is now only readable by you, and running two instances at once no longer breaks playback in either. Album art also displays cleanly in Konsole and other Sixel terminals, without grey bars or leftover fragments around it. Thanks to @Ritsj for both PRs.
 
 **MPRIS fixes for strict media clients** – low-tide now works with stricter MPRIS clients such as Quickshell/Caelestia, not just playerctl. The D-Bus service was silently failing to register because getter-only properties were declared writable, and even once visible it was missing root-interface properties (`Fullscreen`, `CanSetFullscreen`, `DesktopEntry`) that strict clients require. Live title, artist, artwork, duration and playback status now reach clients too, since property-change signals were being emitted through a nonexistent API and dropped. Seeking also follows MPRIS semantics properly: relative `Seek` and absolute progress-bar `SetPosition` both work. Thanks to @JDY-exe for the detailed report and diagnosis.
 
@@ -26,7 +30,7 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
 **Now-playing sync fix** – if a stream URL failed to load mid-queue (for example under rate limiting), the now-playing bar, scrobbler and queue highlight could drift out of sync with the track actually playing. mpv's playlist position is now mapped explicitly to the queue, so the display always matches the audio, and an unloadable track is skipped cleanly rather than shifting everything after it.
 
 **Rate limiting improvements** – switching between long playlists no longer triggers rate-limit errors from TIDAL's API. This came from two changes:
-- **Windowed URL loading** – only the next 8 stream URLs are fetched at a time rather than the entire playlist upfront. When you switch playlists, far fewer wasted requests are made before the old load is cancelled. URLs for upcoming tracks are fetched quietly in the background as playback advances.
+- **Windowed URL loading** – only the next 8 stream URLs are fetched at a time rather than the entire playlist upfront. When you switch playlists, far fewer wasted requests are made before the old load is cancelled. URLs for upcoming tracks are fetched in the background as playback advances.
 - **Global throttle + auto-retry** – all API calls now share a single rate limiter (0.3 s minimum between requests). If a rate-limit response is received anyway, the request is retried automatically with the server's suggested back-off delay rather than surfacing an error.
 
 **Configurable background colour** – set `"background"` in `config.json` to any CSS colour string to override the app background. The default (`"ansi_default"`) continues to use your terminal's background and respects transparency settings.
@@ -36,32 +40,33 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
 ## Features
 
 ### Playback
-- Full audio playback via `mpv` – no browser, no Electron
-- Gapless playback – tracks are pre-buffered so there is no gap between them
-- Four shuffle modes: off, random, favourites (weight by play count), and discovery (surface unplayed tracks) – press `s` to cycle
+- Full audio playback via `mpv`, no browser or Electron
+- Gapless playback, with tracks pre-buffered so there's no gap between them
+- Four shuffle modes: off, random, favourites (weight by play count), and discovery (surface unplayed tracks). Press `s` to cycle
 - Repeat and crossfade (with configurable fade duration)
-- ReplayGain normalisation – album or track mode via mpv
+- ReplayGain normalisation via mpv, in album or track mode
 - ALSA direct output for bit-perfect playback (optional, see [Configuration](#configuration))
 - Stream quality from 96 kbps AAC up to Hi-Res Lossless (TIDAL MAX)
 
 ### Discovery and radio
 - **Track radio** – press `R` on any track to build a 25-track radio seeded from that track using Last.fm similarity data, artist tag matching, and your play history (Last.fm API keys need a Pro subscription; without one, TIDAL's own track radio is used)
 - **Genre Radio** – browse TIDAL's curated genre catalogue or type any Last.fm tag (e.g. `shoegaze`, `drum and bass`) to build a genre playlist
-- **Ride the Tide** – personalised recommendations from the sidebar, built from your overall listening history across TIDAL, Last.fm, and Spotify; no seed track required
-- **Adventure Dial** – press `D` in any radio or genre screen to set how far recommendations venture from familiar territory:
-  - *Essential* – close matches only; high similarity threshold and lighter novelty weighting keep results in well-charted ground
-  - *Balanced* – the default; a moderate pool of similar artists with standard novelty weighting
-  - *Adventurous* – a wider net of similar artists with stronger novelty weighting, surfacing artists and tracks you have rarely or never heard
+- **Ride the Tide** – personalised recommendations from the sidebar, built from your overall listening history across TIDAL, Last.fm and Spotify, with no seed track needed
+- **Adventure Dial** – press `D` in any radio or genre screen to set how far recommendations stray from what you already know:
+  - *Essential* – close matches only, using a high similarity threshold and lighter novelty weighting
+  - *Balanced* – the default, with a moderate pool of similar artists and standard novelty weighting
+  - *Adventurous* – a wider pool of similar artists and stronger novelty weighting, so more of what comes up is stuff you've rarely or never heard
+- **Orbit** – a map of similar artists around one artist in the middle, with nearer meaning more similar. Enter re-centres on the selected artist so you can walk outward hop by hop; `o` opens their page and `R` starts a radio. Needs Last.fm
 - All radio modes work without Last.fm. Track radio then uses TIDAL's own track radio; the other modes use play count data alone, with a prompt to configure Last.fm for richer results
 
 ### Library and browsing
 - Browse playlists, mixes, and TIDAL's For You recommendations
-- Favourites browser with separate tabs for saved tracks, albums, and artists – full library, not capped at 50
+- Favourites browser with separate tabs for saved tracks, albums, and artists, showing your whole library rather than the first 50
 - Sort favourite albums by name, date added, release date, or artist – press `S` to cycle
 - Search tracks, albums, and artists
 - Album and artist drill-down views with bio tab (artist description from TIDAL)
-- Love / unlove tracks – syncs with TIDAL favourites
-- Local library – browse and play locally stored files (FLAC, MP3, OPUS, OGG, M4A); metadata read via mutagen, library cached for fast startup
+- Love / unlove tracks, synced with TIDAL favourites
+- Local library: browse and play locally stored files (FLAC, MP3, OPUS, OGG, M4A); metadata read via mutagen, library cached for fast startup
 
 ### Listening Journey
 - Heatmap of your Last.fm scrobble history, organised by artist (rows) and month (columns)
@@ -71,14 +76,14 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
 - Requires Last.fm to be configured (see [Configuration](#configuration))
 
 ### Queue
-- Add tracks to the queue without interrupting playback – press `a` on any track to add it, or `A` to add the entire album, playlist, or favourites list
-- Queue persists across restarts – reopens with the queue panel visible and playback resuming where you left off
+- Add tracks to the queue without interrupting playback. Press `a` on any track to add it, or `A` to add the entire album, playlist, or favourites list
+- Queue persists across restarts and reopens with the queue panel visible and playback resuming where you left off
 
 ### Now playing
 - Animated EQ visualiser with cava-style gravity fall, peak hold indicators, and analogue gradient colouring (toggle with `e`)
 - Synced lyrics displayed in the player bar, scrolling in time with playback
-- Track info – BPM, audio quality, and explicit flag
-- Album art rendered inline using the kitty graphics protocol
+- Track info: BPM, audio quality, and explicit flag
+- Album art rendered inline, using the kitty graphics protocol or Sixel depending on your terminal, with a block-character fallback elsewhere
 
 ### Integrations
 - **MPRIS2** – media keys, `playerctl`, and desktop now-playing panels
@@ -94,12 +99,12 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
 
 ## Requirements
 
-**low-tide is Linux-only.** It relies on Unix sockets for mpv IPC, D-Bus for MPRIS, and the kitty graphics protocol for album art. macOS and Windows are not supported.
+**low-tide is Linux-only.** It relies on Unix sockets for mpv IPC and D-Bus for MPRIS. macOS and Windows are not supported.
 
 - **Python 3.11+**
 - **A TIDAL subscription** (HiFi or higher recommended for lossless playback)
 - **mpv** – for audio playback (must be installed separately)
-- **kitty terminal** (recommended) – for inline album art; other terminals will work without art
+- **A terminal with image support** (recommended) – the kitty graphics protocol (e.g. kitty) or Sixel (e.g. Konsole) shows album art at full resolution. Other terminals show a lower-resolution version drawn with coloured block characters
 
 ### Installing mpv
 
@@ -140,11 +145,11 @@ pip install -e .
 low-tide
 ```
 
-On first launch you will be prompted to authenticate with TIDAL via a device-code login – a URL is printed, open it in your browser and follow the prompts. Tokens are saved to `~/.config/low-tide/session.json` and reused on future launches.
+On first launch you will be prompted to authenticate with TIDAL via a device-code login. Open the URL it prints in your browser and follow the prompts. Tokens are saved to `~/.config/low-tide/session.json` and reused on future launches.
 
 ## Authentication and Token Handling
 
-low-tide uses TIDAL's OAuth 2.0 device-code flow. Your TIDAL password is never seen or stored by this app – you authenticate directly with TIDAL in your browser.
+low-tide uses TIDAL's OAuth 2.0 device-code flow. low-tide never sees or stores your TIDAL password. You log in directly with TIDAL in your browser.
 
 After login, TIDAL issues an access token and a refresh token. These are stored **locally on your machine** at:
 
@@ -156,7 +161,7 @@ This file:
 - is created readable only by your user (permissions `0600`)
 - is never read by anything other than low-tide on your machine
 - is excluded from the repository via `.gitignore` and will never be committed
-- contains no password – only the OAuth tokens issued by TIDAL
+- contains no password, only the OAuth tokens issued by TIDAL
 - can be revoked at any time by contacting TIDAL support or deleting the file (you will be prompted to re-authenticate on next launch)
 
 The source code for token handling is in [`lowtide/tidal_client.py`](lowtide/tidal_client.py) if you want to inspect it.
@@ -176,7 +181,10 @@ The source code for token handling is in [`lowtide/tidal_client.py`](lowtide/tid
 | `l` | Love / unlove current track |
 | `x` | Toggle crossfade |
 | `R` | Start radio from focused track |
-| `D` | Cycle Adventure Dial (Essential → Balanced → Adventurous) in radio / genre screens |
+| `D` | Cycle Adventure Dial (Essential → Balanced → Adventurous) in radio / genre / Orbit screens |
+| `O` | Open Orbit centred on the current artist (artist page) |
+| `enter` / `backspace` | Re-centre on the selected artist / step back (Orbit) |
+| `o` / `c` | Open the selected artist's page / re-centre on what's playing (Orbit) |
 | `G` | Toggle heatmap scale (Listening Journey) |
 | `a` | Add focused track to queue |
 | `A` | Add all tracks in current view to queue |
@@ -209,7 +217,7 @@ Shuffle modes are driven by a local play count store at `~/.config/low-tide/play
 low-tide import-spotify ~/path/to/your/spotify-data/
 ```
 
-To get your data: go to [spotify.com](https://spotify.com) → Account → Privacy settings → Request data download. You'll receive an email with a zip file — extract it and pass the folder path to the command above. Only streams over 30 seconds count, matching the scrobbling threshold used elsewhere.
+To get your data: go to [spotify.com](https://spotify.com) → Account → Privacy settings → Request data download. You'll receive an email with a zip file. Extract it and pass the folder path to the command above. Only streams over 30 seconds count, matching the scrobbling threshold used elsewhere.
 
 ## Transparency
 
@@ -233,7 +241,7 @@ Create `~/.config/low-tide/config.json` to override defaults:
 | Key | Values | Default | Description |
 |-----|--------|---------|-------------|
 | `quality` | `"low"` `"high"` `"lossless"` `"max"` | `"lossless"` | Stream quality. `"max"` requires a TIDAL Max subscription. |
-| `music_dir` | string or array | — | Local music directory or directories. Adds a Local section to the sidebar. e.g. `"/home/user/Music"` or `["/home/user/Music", "/mnt/nas/Music"]` |
+| `music_dir` | string or array | none | Local music directory or directories. Adds a Local section to the sidebar. e.g. `"/home/user/Music"` or `["/home/user/Music", "/mnt/nas/Music"]` |
 | `replaygain` | `"album"` `"track"` `"no"` | `"album"` | ReplayGain mode. `"album"` preserves intended volume differences between tracks on the same album; `"track"` normalises every track to the same loudness. |
 | `alsa_output` | `true` / `false` | `false` | Route audio directly to ALSA, bypassing PulseAudio/PipeWire. Useful for bit-perfect output. |
 | `alsa_device` | string | system default | ALSA device name, e.g. `"hw:0,0"`. |
@@ -277,7 +285,7 @@ Example for bit-perfect TIDAL MAX output:
 
 - **Unofficial API** – relies on [tidalapi](https://github.com/tamland/python-tidal), which may break when TIDAL updates their backend
 - **mpv required** – audio playback depends on mpv being installed as a system package
-- **Album art requires kitty** – the kitty graphics protocol is used for inline images; other terminals will show the app without art
+- **Album art quality depends on your terminal** – full resolution needs the kitty graphics protocol or Sixel. Other terminals fall back to coloured block characters
 - **No MQA/Atmos support** – stream quality depends on your subscription; format handling is delegated to mpv
 
 ## Project Structure
@@ -314,6 +322,6 @@ The tests use stand-ins for TIDAL, mpv and D-Bus, so they run offline. One local
 
 ## License
 
-MIT – see [LICENSE](LICENSE) for details.
+MIT. See [LICENSE](LICENSE) for details.
 
 This project is not affiliated with or endorsed by TIDAL Music AS. TIDAL is a registered trademark of TIDAL Music AS.
