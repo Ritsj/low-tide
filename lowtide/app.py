@@ -27,6 +27,7 @@ from lowtide.play_count_store import (
 )
 from lowtide.player import Player
 from lowtide.scrobbler import Scrobbler
+from lowtide.screens.help import HelpScreen
 from lowtide.screens.library import LibraryScreen
 from lowtide.screens.search import SearchScreen
 from lowtide.tidal_client import TidalClient
@@ -291,6 +292,7 @@ class LowTideApp(App):
         Binding("ctrl+s", "focus_search", "Search"),
         Binding("ctrl+l", "focus_library", "Library"),
         Binding("ctrl+q", "quit", "Quit"),
+        Binding("question_mark", "show_help", "Help", show=False),
     ]
 
     def __init__(self, client: TidalClient):
@@ -697,6 +699,10 @@ class LowTideApp(App):
 
     async def push_view(self, widget: Widget) -> None:
         await self.query_one(ContentArea).push(widget)
+
+    def action_show_help(self) -> None:
+        if not isinstance(self.screen, HelpScreen):
+            self.push_screen(HelpScreen())
 
     async def action_go_back(self) -> None:
         await self.query_one(ContentArea).pop()
