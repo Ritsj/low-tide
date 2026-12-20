@@ -12,7 +12,8 @@ if TYPE_CHECKING:
 log = logging.getLogger(__name__)
 
 _LASTFM_NUDGE = (
-    "Tip: configure Last.fm in config.json for similarity-based recommendations. "
+    "Tip: configure Last.fm in config.json for similarity-based recommendations "
+    "(API keys need a Last.fm Pro subscription). "
     "See github.com/pauljhdrake/low-tide for setup instructions."
 )
 
