@@ -227,3 +227,59 @@ def test_focus_frame_setting(enabled):
         assert (focused, other, tabs_height) == ("round", "blank", 4)
     else:
         assert (focused, other, tabs_height) == ("", "", 2)
+
+
+# ── Help screen ──────────────────────────────────────────────────────────
+
+
+class _HelpApp(App):
+    BINDINGS = [b for b in LowTideApp.BINDINGS if b.action == "show_help"]
+    action_show_help = LowTideApp.action_show_help
+
+    def compose(self):
+        from textual.widgets import Input
+        yield Input()
+        yield ListView(ListItem(Label("x")))
+
+
+def test_question_mark_toggles_help():
+    from lowtide.screens.help import HelpScreen
+
+    async def run():
+        app = _HelpApp()
+        async with app.run_test() as pilot:
+            app.query_one(ListView).focus()
+            await pilot.press("question_mark")
+            assert isinstance(app.screen, HelpScreen)
+            await pilot.press("question_mark")
+            assert not isinstance(app.screen, HelpScreen)
+            await pilot.press("question_mark", "escape")
+            assert not isinstance(app.screen, HelpScreen)
+
+    asyncio.run(run())
+
+
+def test_question_mark_types_in_search_box():
+    from textual.widgets import Input
+
+    async def run():
+        app = _HelpApp()
+        async with app.run_test() as pilot:
+            app.query_one(Input).focus()
+            await pilot.press("question_mark")
+            assert app.query_one(Input).value == "?"
+            assert len(app.screen_stack) == 1
+
+    asyncio.run(run())
+
+
+def test_help_lists_every_readme_key():
+    import pathlib
+    import re
+    from lowtide.screens.help import KEYS
+    readme = (pathlib.Path(__file__).parent.parent / "README.md").read_text()
+    table = readme.split("## Keybindings", 1)[1].split("\n## ", 1)[0]
+    shown = " ".join(key for _, keys in KEYS for key, _ in keys)
+    for row in re.findall(r"^\| (`.+?`(?: / `.+?`)*) \|", table, re.M):
+        for key in re.findall(r"`([^`]+)`", row):
+            assert key in shown, f"{key} is in README but not in the help screen"

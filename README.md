@@ -185,6 +185,7 @@ The source code for token handling is in [`lowtide/tidal_client.py`](lowtide/tid
 | `ctrl+s` | Go to Search |
 | `ctrl+l` | Go to Library |
 | `escape` | Navigate back (to the list you came from, cursor kept) |
+| `?` | Show keyboard shortcuts |
 | `ctrl+q` | Quit |
 
 ## Shuffle modes
