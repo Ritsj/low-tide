@@ -72,6 +72,9 @@ class Recommender:
         """
         if self.has_lastfm:
             return self._lastfm_track_radio(track, n, mode), None
+        tracks = self._tidal_track_radio(track, n, mode)
+        if tracks:
+            return tracks, None
         return self._fallback_track_radio(track, n), _LASTFM_NUDGE
 
     def build_ride_the_tide(
@@ -284,6 +287,26 @@ class Recommender:
         return results
 
     # ── Fallbacks (no Last.fm) ────────────────────────────────────────────
+
+    def _tidal_track_radio(self, track, n: int, mode: DiscoveryMode) -> list:
+        """Without Last.fm: TIDAL's own track radio (tracks/<id>/radio).
+
+        TIDAL orders the results by similarity. Essential and Balanced keep
+        that order; Adventurous puts tracks you have heard least first.
+        Local tracks have no TIDAL radio, so they get an empty list.
+        """
+        if not hasattr(track, "get_track_radio"):
+            return []
+        try:
+            radio = self._client.get_track_radio(track, limit=100)
+        except Exception as e:
+            log.debug("TIDAL track radio failed: %s", e)
+            return []
+        seed_id = getattr(track, "id", None)
+        tracks = [t for t in radio if getattr(t, "id", None) != seed_id]
+        if mode == DiscoveryMode.ADVENTUROUS:
+            tracks.sort(key=lambda t: _novelty(self._store.get(t)), reverse=True)
+        return tracks[:n]
 
     def _fallback_track_radio(self, track, n: int) -> list:
         """Without Last.fm: return other tracks by the same artist, novelty-weighted."""

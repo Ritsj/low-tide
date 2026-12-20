@@ -52,7 +52,7 @@ A terminal UI client for [TIDAL](https://tidal.com), built with Python. Browse y
   - *Essential* – close matches only; high similarity threshold and lighter novelty weighting keep results in well-charted ground
   - *Balanced* – the default; a moderate pool of similar artists with standard novelty weighting
   - *Adventurous* – a wider net of similar artists with stronger novelty weighting, surfacing artists and tracks you have rarely or never heard
-- All radio modes work without Last.fm using play count data alone, with a prompt to configure it for richer results
+- All radio modes work without Last.fm. Track radio then uses TIDAL's own track radio; the other modes use play count data alone, with a prompt to configure Last.fm for richer results
 
 ### Library and browsing
 - Browse playlists, mixes, and TIDAL's For You recommendations
