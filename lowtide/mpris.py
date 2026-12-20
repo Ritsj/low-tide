@@ -10,6 +10,8 @@ from dbus_next.service import ServiceInterface, dbus_property, method, signal
 from dbus_next.constants import PropertyAccess
 from dbus_next import BusType, Variant
 
+from lowtide.titles import track_title
+
 if TYPE_CHECKING:
     pass
 
@@ -276,7 +278,7 @@ class MPRISService:
         if not self._player_iface:
             return
         track_id = _mpris_track_id(getattr(track, "id", None))
-        title = getattr(track, "name", "")
+        title = track_title(track)
         artist = getattr(getattr(track, "artist", None), "name", "")
         album = getattr(getattr(track, "album", None), "name", "")
         duration_us = int(getattr(track, "duration", 0)) * 1_000_000

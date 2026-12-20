@@ -7,6 +7,7 @@ from textual.widget import Widget
 from textual.widgets import Label
 
 from lowtide.lyrics import LyricLine, current_line_index
+from lowtide.titles import track_title
 from lowtide.widgets.eq_visualizer import EQVisualizer
 
 _LYRICS_CONTEXT = 2  # lines shown above and below the current line
@@ -211,7 +212,7 @@ class NowPlayingBar(Widget):
         )
 
     def set_track(self, track) -> None:
-        self.track_name = getattr(track, "name", "")
+        self.track_name = track_title(track)
         self.artist_name = getattr(getattr(track, "artist", None), "name", "")
 
     def set_track_info(self, info: dict) -> None:

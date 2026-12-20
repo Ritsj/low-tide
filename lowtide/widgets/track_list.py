@@ -8,6 +8,8 @@ from textual.message import Message
 from textual.widget import Widget
 from textual.widgets import DataTable
 
+from lowtide.titles import track_title
+
 # Superscript glyph appended to tracks that offer a hi-res stream.
 _HIRES_BADGE = "ᴴᴵᴿᴱˢ"  # ᴴᴵᴿᴱˢ
 
@@ -66,7 +68,7 @@ class TrackList(Widget):
 
     def _fill(self, table: DataTable) -> None:
         for i, t in enumerate(self._tracks):
-            name = getattr(t, "name", "?")
+            name = track_title(t, "?")
             if _is_hires(t):
                 title = Text(name)
                 title.append(f"  {_HIRES_BADGE}", style="dim cyan")

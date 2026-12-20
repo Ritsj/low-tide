@@ -27,6 +27,7 @@ from lowtide.play_count_store import (
 )
 from lowtide.player import Player
 from lowtide.scrobbler import Scrobbler
+from lowtide.titles import track_title
 from lowtide.screens.library import LibraryScreen
 from lowtide.screens.search import SearchScreen
 from lowtide.tidal_client import TidalClient
@@ -38,7 +39,7 @@ from lowtide.widgets.now_playing import NowPlayingBar
 def _now_playing_title(track) -> str:
     """Format track metadata for mpv's force-media-title (macOS Now Playing)."""
     artist = getattr(getattr(track, "artist", None), "name", "") or ""
-    title = getattr(track, "name", "") or ""
+    title = track_title(track)
     if artist and title:
         return f"{artist} – {title}"
     return title or artist or "Unknown"
@@ -246,7 +247,7 @@ class QueuePanel(Widget):
         lv = self.query_one(ListView)
         lv.clear()
         for i, t in enumerate(tracks):
-            name = getattr(t, "name", "?")
+            name = track_title(t, "?")
             artist = getattr(getattr(t, "artist", None), "name", "–")
             marker = "▶ " if i == current_idx else "  "
             item = ListItem(Label(f"{marker}[b]{name}[/b]\n[dim]{artist}[/dim]"))
@@ -595,7 +596,7 @@ class LowTideApp(App):
         # trigger an immediate extension in case they fall in the lookahead window.
         self._maybe_extend_lookahead()
         count = len(tracks)
-        label = tracks[0].name if count == 1 else f"{count} tracks"
+        label = track_title(tracks[0]) if count == 1 else f"{count} tracks"
         self.notify(f"Added {label} to queue")
 
     @work(thread=True)
@@ -1030,7 +1031,7 @@ class LowTideApp(App):
                     art_url = None
                 tracks.append({
                     "id": getattr(t, "id", None),
-                    "name": getattr(t, "name", ""),
+                    "name": track_title(t),
                     "artist": getattr(getattr(t, "artist", None), "name", ""),
                     "album": getattr(getattr(t, "album", None), "name", ""),
                     "art_url": art_url,
@@ -1118,7 +1119,7 @@ class LowTideApp(App):
         if 0 <= current_idx < len(placeholders):
             track = placeholders[current_idx]
             bar = self.query_one(NowPlayingBar)
-            bar.track_name = track.name
+            bar.track_name = track_title(track)
             bar.artist_name = track.artist.name
             try:
                 art_url = track.album.image(320)
